@@ -51,8 +51,17 @@ export const coloresParaTodosLosTalles = (producto) =>
     producto.talles.every((t) => coloresParaTalle(producto, t).includes(color))
   );
 
-// Firma de una curva: mismo producto + misma combinación de talles/colores
-export const claveCurva = (item) => `${item.id}_${JSON.stringify(item.seleccion)}`;
+// IMPORTANTE: el "precio" del JSON es POR PRENDA.
+// La curva completa cuesta precio x cantidad de talles.
+export const precioDeCurva = (producto) => producto.precio * producto.talles.length;
+
+// Cada ítem del carrito es una curva completa (por defecto) o una prenda suelta (tipo: "suelta")
+export const precioItem = (producto, item) =>
+  item.tipo === "suelta" ? producto.precio : precioDeCurva(producto);
+
+// Firma de un ítem: mismo producto + mismo tipo + misma selección de talles/colores
+export const claveItem = (item) =>
+  `${item.id}_${item.tipo || "curva"}_${JSON.stringify(item.seleccion)}`;
 
 export const cargarProductos = async (ruta) => {
   const respuesta = await fetch(ruta);

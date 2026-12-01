@@ -14,6 +14,20 @@ export const agregarAlCarrito = (id, seleccion, cantidad = 1) => {
     actualizarContador(carrito);
 };
 
+// sueltas: [{ talle: "3", color: "Chocolate", cantidad: 2 }, ...]
+export const agregarSueltasAlCarrito = (id, sueltas) => {
+    const carrito = obtenerCarrito();
+
+    sueltas.forEach(({ talle, color, cantidad }) => {
+        for (let i = 0; i < cantidad; i++) {
+            carrito.push({ id, tipo: "suelta", seleccion: { [talle]: color } });
+        }
+    });
+
+    guardarCarrito(carrito);
+    actualizarContador(carrito);
+};
+
 export const vaciarCarrito = () => {
     vaciarCarritoStorage();
     actualizarContador([]);

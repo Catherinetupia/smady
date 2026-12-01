@@ -1,4 +1,4 @@
-import { agregarAlCarrito } from "./funcionesCarrito.js";
+import { agregarAlCarrito, agregarSueltasAlCarrito } from "./funcionesCarrito.js";
 import { obtenerCarrito } from "./storage.js";
 import { actualizarContador } from "./ui.js";
 import {
@@ -6,7 +6,8 @@ import {
     formatearPesos,
     cargarProductos,
     coloresParaTalle,
-    coloresParaTodosLosTalles
+    coloresParaTodosLosTalles,
+    precioDeCurva
 } from "./utils.js";
 
 const renderizarDetalle = () => {
@@ -27,7 +28,8 @@ const renderizarDetalle = () => {
             document.title = `${producto.nombre} · S'Mady`;
 
             const cantTalles = producto.talles.length;
-            const precioCurva = producto.precio;
+            const precioPrenda = producto.precio;       // el precio del JSON es por prenda
+            const totalCurva = precioDeCurva(producto); // curva completa = precio x talles
             const textoCurva = `Curva del ${producto.talles[0]} al ${producto.talles[cantTalles - 1]}`;
 
             // Colores que sirven para toda la curva (los que tienen restricción de talle quedan solo para "combinar")
@@ -96,8 +98,8 @@ const renderizarDetalle = () => {
             const bloquePrecio = document.createElement("div");
             bloquePrecio.classList.add("modal-precio-bloque");
             bloquePrecio.innerHTML =
-                precioCurva > 0
-                    ? `<p class="modal-precio-unit">${formatearPesos(precioCurva)} <span>CURVA COMPLETA (${cantTalles} PRENDAS)</span></p>`
+                precioPrenda > 0
+                    ? `<p class="modal-precio-unit">${formatearPesos(precioPrenda)} <span>POR PRENDA · CURVA COMPLETA ${formatearPesos(totalCurva)} (${cantTalles} PRENDAS)</span></p>`
                     : `<p class="modal-precio-unit">Consultar precio</p>`;
 
             // Caja de selección con circulitos de colores
@@ -209,23 +211,100 @@ const renderizarDetalle = () => {
 
             renderizarSelectorColores();
 
-            // Total y barra de agregar
+            // --- PRENDAS SUELTAS: extras de este modelo que se suman a la curva ---
+            const sueltas = {};
+            producto.talles.forEach((t) => {
+                sueltas[t] = { color: coloresParaTalle(producto, t)[0], cantidad: 0 };
+            });
+            const totalSueltas = () =>
+                Object.values(sueltas).reduce((acc, s) => acc + s.cantidad, 0);
+
+            const cajaSueltas = document.createElement("div");
+            cajaSueltas.classList.add("modal-selector-box");
+
+            const renderizarSueltas = () => {
+                cajaSueltas.innerHTML = "";
+
+                const cabecera = document.createElement("p");
+                cabecera.classList.add("selector-titulo");
+                cabecera.innerHTML = `<strong>¿Querés alguna prenda más?</strong> Sumá prendas sueltas de este modelo además de tu curva`;
+                cajaSueltas.appendChild(cabecera);
+
+                producto.talles.forEach((talle) => {
+                    const datos = sueltas[talle];
+
+                    const fila = document.createElement("div");
+                    fila.classList.add("fila-talle-swatch");
+
+                    const infoTalle = document.createElement("div");
+                    infoTalle.classList.add("info-talle-texto");
+                    infoTalle.innerHTML = `<strong>Talle ${talle}</strong><span>${datos.color}</span>`;
+
+                    const grupoPuntos = document.createElement("div");
+                    grupoPuntos.classList.add("modal-swatches-mini");
+                    coloresParaTalle(producto, talle).forEach((color) => {
+                        grupoPuntos.appendChild(
+                            crearSwatch(color, datos.color === color, true, () => {
+                                datos.color = color;
+                                renderizarSueltas();
+                            })
+                        );
+                    });
+
+                    const contador = document.createElement("div");
+                    contador.classList.add("control-cantidad-tabla");
+                    contador.innerHTML = `
+                        <button type="button" class="suelta-menos" aria-label="Menos prendas talle ${talle}">−</button>
+                        <span>${datos.cantidad}</span>
+                        <button type="button" class="suelta-mas" aria-label="Más prendas talle ${talle}">+</button>
+                    `;
+                    contador.querySelector(".suelta-menos").addEventListener("click", () => {
+                        if (datos.cantidad > 0) {
+                            datos.cantidad--;
+                            renderizarSueltas();
+                            actualizarTotal();
+                        }
+                    });
+                    contador.querySelector(".suelta-mas").addEventListener("click", () => {
+                        datos.cantidad++;
+                        renderizarSueltas();
+                        actualizarTotal();
+                    });
+
+                    const acciones = document.createElement("div");
+                    acciones.classList.add("acciones-suelta");
+                    acciones.append(grupoPuntos, contador);
+
+                    fila.append(infoTalle, acciones);
+                    cajaSueltas.appendChild(fila);
+                });
+            };
+
+            renderizarSueltas();
+
+            // --- TOTAL Y BARRA DE AGREGAR (curva + sueltas en un solo paso) ---
             const resumenTotal = document.createElement("div");
             resumenTotal.classList.add("modal-total-bloque");
 
             const actualizarTotal = () => {
-                const detalle = `${cantidadCurvas} ${cantidadCurvas === 1 ? "curva" : "curvas"} (${cantidadCurvas * cantTalles} prendas en total)`;
+                const nSueltas = totalSueltas();
+                const textoCurvas = `${cantidadCurvas} ${cantidadCurvas === 1 ? "curva" : "curvas"} (${cantidadCurvas * cantTalles} prendas)`;
+                const textoExtras = nSueltas
+                    ? ` + ${nSueltas} ${nSueltas === 1 ? "prenda suelta" : "prendas sueltas"}`
+                    : "";
+
                 resumenTotal.innerHTML =
-                    precioCurva > 0
-                        ? `<p class="modal-total-monto">${formatearPesos(precioCurva * cantidadCurvas)}</p>
-                           <p class="modal-total-detalle">${detalle}</p>`
-                        : `<p class="modal-total-detalle">${detalle} · precio a consultar</p>`;
+                    precioPrenda > 0
+                        ? `<p class="modal-total-monto">${formatearPesos(totalCurva * cantidadCurvas + precioPrenda * nSueltas)}</p>
+                           <p class="modal-total-detalle">${textoCurvas}${textoExtras}</p>`
+                        : `<p class="modal-total-detalle">${textoCurvas}${textoExtras} · precio a consultar</p>`;
             };
             actualizarTotal();
 
             const barraAgregar = document.createElement("div");
             barraAgregar.classList.add("modal-barra-agregar");
 
+            // La curva es obligatoria: el mínimo es 1 (las sueltas se suman a ella)
             const controlCant = document.createElement("div");
             controlCant.classList.add("control-cantidad");
             controlCant.innerHTML = `
@@ -251,16 +330,28 @@ const renderizarDetalle = () => {
             const btnAgregar = document.createElement("button");
             btnAgregar.type = "button";
             btnAgregar.classList.add("btn");
-            btnAgregar.textContent = "Agregar curva al carrito";
+            btnAgregar.textContent = "Agregar al carrito";
 
             btnAgregar.addEventListener("click", () => {
+                // 1) la curva (siempre, mínimo 1)
                 agregarAlCarrito(producto.id, coloresPorTalle, cantidadCurvas);
 
-                btnAgregar.textContent = "✓ Curva agregada";
+                // 2) las prendas sueltas elegidas (si hay)
+                const elegidas = producto.talles
+                    .filter((t) => sueltas[t].cantidad > 0)
+                    .map((t) => ({ talle: t, color: sueltas[t].color, cantidad: sueltas[t].cantidad }));
+                if (elegidas.length) {
+                    agregarSueltasAlCarrito(producto.id, elegidas);
+                    producto.talles.forEach((t) => (sueltas[t].cantidad = 0));
+                    renderizarSueltas();
+                    actualizarTotal();
+                }
+
+                btnAgregar.textContent = "✓ Agregado al carrito";
                 btnAgregar.classList.add("agregado");
 
                 setTimeout(() => {
-                    btnAgregar.textContent = "Agregar curva al carrito";
+                    btnAgregar.textContent = "Agregar al carrito";
                     btnAgregar.classList.remove("agregado");
                 }, 1500);
             });
@@ -274,6 +365,7 @@ const renderizarDetalle = () => {
                 descripcion,
                 bloquePrecio,
                 cajaSelector,
+                cajaSueltas,
                 resumenTotal,
                 barraAgregar
             );

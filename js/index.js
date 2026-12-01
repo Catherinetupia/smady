@@ -112,7 +112,9 @@ const mostrarProductos = (lista) => {
 
     const subinfoCurva = document.createElement("p");
     subinfoCurva.classList.add("subinfo-curva");
-    subinfoCurva.textContent = `Curva del ${producto.talles[0]} al ${producto.talles[producto.talles.length - 1]}`;
+    const textoCurva = `Curva del ${producto.talles[0]} al ${producto.talles[producto.talles.length - 1]}`;
+    subinfoCurva.textContent =
+      producto.precio > 0 ? `Por prenda · ${textoCurva}` : textoCurva;
 
     const filaSwatches = document.createElement("div");
     filaSwatches.classList.add("swatches-card");

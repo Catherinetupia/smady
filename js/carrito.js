@@ -1,25 +1,28 @@
 import { obtenerCarrito, guardarCarrito } from "./storage.js";
 import { vaciarCarrito } from "./funcionesCarrito.js";
 import { actualizarContador } from "./ui.js";
-import { WHATSAPP_NUMERO, formatearPesos, cargarProductos, claveCurva } from "./utils.js";
+import { WHATSAPP_NUMERO, formatearPesos, cargarProductos, claveItem, precioItem } from "./utils.js";
 
 // id -> producto (se llena al cargar el JSON; el carrito solo guarda id + selección)
 let catalogo = {};
 
-// Agrupa curvas idénticas (mismo producto y misma combinación de talles/colores)
+// Agrupa ítems idénticos (mismo producto, mismo tipo y misma combinación de talles/colores)
 const agruparItemsCarrito = (carrito) => {
     const grupos = [];
 
     carrito.forEach((item) => {
-        const firma = claveCurva(item);
+        const firma = claveItem(item);
         const existente = grupos.find((g) => g.firma === firma);
 
         if (existente) {
             existente.cantidad += 1;
         } else {
+            const producto = catalogo[item.id];
             grupos.push({
                 firma,
-                producto: catalogo[item.id],
+                producto,
+                item,
+                precioUnit: precioItem(producto, item), // curva completa o prenda suelta
                 seleccion: item.seleccion,
                 cantidad: 1
             });
@@ -29,18 +32,18 @@ const agruparItemsCarrito = (carrito) => {
     return grupos;
 };
 
-// Suma solo lo que tiene precio y cuenta las curvas "a consultar"
+// Suma solo lo que tiene precio y cuenta los ítems "a consultar"
 const calcularTotales = (grupos) =>
     grupos.reduce(
-        (acc, { producto, cantidad }) => {
-            if (producto.precio > 0) acc.total += producto.precio * cantidad;
+        (acc, { precioUnit, cantidad }) => {
+            if (precioUnit > 0) acc.total += precioUnit * cantidad;
             else acc.aConsultar += cantidad;
             return acc;
         },
         { total: 0, aConsultar: 0 }
     );
 
-const textoCurvas = (n) => `${n} ${n === 1 ? "curva" : "curvas"}`;
+const textoItems = (n) => `${n} ${n === 1 ? "ítem" : "ítems"}`;
 
 const textoTotal = ({ total, aConsultar }) => {
     if (total === 0) return "A consultar";
@@ -50,7 +53,7 @@ const textoTotal = ({ total, aConsultar }) => {
 const notaTotal = ({ total, aConsultar }) => {
     if (!aConsultar) return "";
     return total > 0
-        ? `+ ${textoCurvas(aConsultar)} con precio a consultar`
+        ? `+ ${textoItems(aConsultar)} con precio a consultar`
         : "Te confirmamos el precio por WhatsApp";
 };
 
@@ -58,11 +61,14 @@ const generarOrdenWhatsApp = (carrito) => {
     const grupos = agruparItemsCarrito(carrito);
     let mensaje = "Hola S'Mady! Te paso mi pedido:\n\n";
 
-    grupos.forEach(({ producto, seleccion, cantidad }, index) => {
-        const textoCant = cantidad > 1 ? ` (x${cantidad} curvas)` : "";
+    grupos.forEach(({ producto, seleccion, cantidad, item, precioUnit }, index) => {
+        const esSuelta = item.tipo === "suelta";
+        const textoCant = esSuelta
+            ? ` (prenda suelta${cantidad > 1 ? ` x${cantidad}` : ""})`
+            : cantidad > 1 ? ` (x${cantidad} curvas)` : "";
         const precio =
-            producto.precio > 0
-                ? formatearPesos(producto.precio * cantidad)
+            precioUnit > 0
+                ? formatearPesos(precioUnit * cantidad)
                 : "Precio a consultar";
 
         mensaje += `*${index + 1}. ${producto.nombre}*${textoCant} - ${precio}\n`;
@@ -71,13 +77,13 @@ const generarOrdenWhatsApp = (carrito) => {
             .map(([talle, color]) => `Talle ${talle}: ${color}`)
             .join(" | ");
 
-        mensaje += `   Curva: ${detalleTalles}\n\n`;
+        mensaje += `   ${esSuelta ? "Prenda" : "Curva"}: ${detalleTalles}\n\n`;
     });
 
     const totales = calcularTotales(grupos);
     mensaje += `*Total: ${textoTotal(totales)}*`;
     if (totales.aConsultar && totales.total > 0) {
-        mensaje += ` (+ ${textoCurvas(totales.aConsultar)} a consultar)`;
+        mensaje += ` (+ ${textoItems(totales.aConsultar)} a consultar)`;
     }
 
     const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
@@ -86,7 +92,7 @@ const generarOrdenWhatsApp = (carrito) => {
 
 const quitarUnaCurva = (firma) => {
     const actual = obtenerCarrito();
-    const indice = actual.map(claveCurva).lastIndexOf(firma);
+    const indice = actual.map(claveItem).lastIndexOf(firma);
     if (indice !== -1) {
         actual.splice(indice, 1);
         guardarCarrito(actual);
@@ -94,9 +100,16 @@ const quitarUnaCurva = (firma) => {
 };
 
 const renderizarCarrito = () => {
-    // Si algún producto ya no existe en el catálogo, lo sacamos del carrito
+    // Limpieza del carrito:
+    // - productos que ya no existen en el catálogo
+    // - prendas sueltas de un modelo sin ninguna curva de ese mismo modelo (las sueltas van sumadas a una curva)
     let carrito = obtenerCarrito();
-    const vigente = carrito.filter((item) => catalogo[item.id]);
+    const modelosConCurva = new Set(
+        carrito.filter((item) => item.tipo !== "suelta").map((item) => item.id)
+    );
+    const vigente = carrito.filter(
+        (item) => catalogo[item.id] && (item.tipo !== "suelta" || modelosConCurva.has(item.id))
+    );
     if (vigente.length !== carrito.length) {
         guardarCarrito(vigente);
         carrito = vigente;
@@ -138,7 +151,8 @@ const renderizarCarrito = () => {
     tabla.appendChild(cabecera);
 
     grupos.forEach((grupo) => {
-        const { producto, seleccion, cantidad, firma } = grupo;
+        const { producto, seleccion, cantidad, firma, item, precioUnit } = grupo;
+        const esSuelta = item.tipo === "suelta";
 
         const fila = document.createElement("article");
         fila.classList.add("tabla-carrito-fila");
@@ -155,7 +169,7 @@ const renderizarCarrito = () => {
         infoTexto.classList.add("col-producto-texto");
 
         const titulo = document.createElement("h3");
-        titulo.textContent = producto.nombre;
+        titulo.textContent = esSuelta ? `${producto.nombre} · prenda suelta` : producto.nombre;
 
         const detalleTalles = document.createElement("p");
         detalleTalles.classList.add("detalle-talles-linea");
@@ -169,7 +183,7 @@ const renderizarCarrito = () => {
         // Columna 2: Precio unitario de la curva
         const colPrecio = document.createElement("div");
         colPrecio.classList.add("col-precio");
-        colPrecio.textContent = formatearPesos(producto.precio, "Consultar");
+        colPrecio.textContent = formatearPesos(precioUnit, "Consultar");
 
         // Columna 3: Control - 1 +
         const colCant = document.createElement("div");
@@ -189,7 +203,7 @@ const renderizarCarrito = () => {
 
         colCant.querySelector(".btn-sumar").addEventListener("click", () => {
             const actual = obtenerCarrito();
-            actual.push({ id: producto.id, seleccion: { ...seleccion } });
+            actual.push({ ...item, seleccion: { ...seleccion } });
             guardarCarrito(actual);
             renderizarCarrito();
         });
@@ -197,7 +211,7 @@ const renderizarCarrito = () => {
         // Columna 4: Subtotal
         const colSubtotal = document.createElement("div");
         colSubtotal.classList.add("col-subtotal");
-        colSubtotal.textContent = formatearPesos(producto.precio * cantidad, "Consultar");
+        colSubtotal.textContent = formatearPesos(precioUnit * cantidad, "Consultar");
 
         // Columna 5: Ícono tacho de basura
         const colAcciones = document.createElement("div");
@@ -218,7 +232,7 @@ const renderizarCarrito = () => {
         `;
 
         btnEliminar.addEventListener("click", () => {
-            const actual = obtenerCarrito().filter((item) => claveCurva(item) !== firma);
+            const actual = obtenerCarrito().filter((it) => claveItem(it) !== firma);
             guardarCarrito(actual);
             renderizarCarrito();
         });
