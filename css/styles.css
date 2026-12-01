@@ -102,11 +102,12 @@ header {
 }
 
 .logo-subtitulo {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.35rem;
-    color: var(--color-primario);
-    margin-top: 0.2rem;
+    font-size: 0.9rem;       
+    font-weight: 500;
+    letter-spacing: 0.4rem;  
+    color: var(--color-texto-suave); 
+    margin-top: 0.4rem;     
+    text-transform: uppercase; 
 }
 
 .nav-derecha {
@@ -659,6 +660,50 @@ footer img {
 
 footer img:hover {
     transform: scale(1.1);
+}
+
+/* Alinea la marca y los iconos a la derecha */
+.footer-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem; /* Espacio entre S'Mady y los iconos */
+}
+
+/* Estilos para el texto S'Mady Fabricantes en el footer */
+.footer-marca {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    color: var(--color-tarjeta); /* Color crema para contrastar con el rojo */
+}
+
+.footer-marca span {
+    font-family: 'Satisfy', cursive;
+    font-size: 3.2rem;
+    line-height: 0.9;
+    white-space: nowrap;
+}
+
+.footer-marca small {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.3rem;
+    opacity: 0.85;
+    white-space: nowrap;
+    margin-top: -0.2rem;
+}
+
+/* Asegura que los iconos mantengan su estilo original */
+.footer-list {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 /* --- RESPONSIVE --- */
