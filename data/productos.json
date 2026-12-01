@@ -146,7 +146,7 @@
     ],
     "precio": 4500,
     "talles": ["2", "3", "4"],
-    "colores": ["Negro", "Natural", "Chocolate", "Lila", "Blanco"]
+    "colores": ["Negro", "Natural", "Chocolate", "Vino", "Blanco"]
   },
   {
     "id": "11",
