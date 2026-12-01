@@ -1360,3 +1360,46 @@ footer img:hover {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* --- DATOS DE ENTREGA EN EL CARRITO --- */
+.datos-entrega-carrito {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-top: 2rem;
+    padding: 1.5rem 2rem;
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 1rem;
+}
+
+.campo-entrega {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 20rem;
+    gap: 0.4rem;
+}
+
+.campo-entrega label {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: var(--color-texto-suave);
+}
+
+.campo-entrega input,
+.campo-entrega select {
+    padding: 1rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 1.4rem;
+    color: var(--color-texto);
+    background-color: #fff;
+    outline: none;
+}
+
+.campo-entrega input:focus,
+.campo-entrega select:focus {
+    border-color: var(--color-primario);
+}
