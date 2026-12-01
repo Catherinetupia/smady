@@ -64,67 +64,107 @@ const aplicarFiltros = () => {
 };
 
 const mostrarProductos = (lista) => {
-  const contenedor = document.getElementById("contenedor-tarjetas");
-  contenedor.innerHTML = "";
+    const contenedor = document.getElementById("contenedor-tarjetas");
+    contenedor.innerHTML = "";
 
-  if (!lista.length) {
-    contenedor.innerHTML = `<p class="sin-resultados">No encontramos prendas con ese filtro.</p>`;
-    return;
-  }
+    if (!lista.length) {
+        contenedor.innerHTML = `<p class="sin-resultados">No encontramos prendas con ese filtro.</p>`;
+        return;
+    }
 
-  lista.forEach((producto) => {
-    const tarjeta = document.createElement("article");
-    tarjeta.classList.add("card-editorial");
+    lista.forEach((producto) => {
+        const tarjeta = document.createElement("article");
+        tarjeta.classList.add("card-editorial");
 
-    const imgWrapper = document.createElement("div");
-    imgWrapper.classList.add("card-img-wrapper");
+        const imgWrapper = document.createElement("div");
+        imgWrapper.classList.add("card-img-wrapper");
 
-    const img = document.createElement("img");
-    img.src = `./${producto.img[0]}`;
-    img.alt = producto.nombre;
-    imgWrapper.appendChild(img);
+        // Apilamos todas las fotos de la prenda para hacer fundido suave
+        const imagenesDom = producto.img.map((ruta, idx) => {
+            const img = document.createElement("img");
+            img.src = `./${ruta}`;
+            img.alt = `${producto.nombre} vista ${idx + 1}`;
+            img.classList.add("card-foto-slide");
+            if (idx === 0) img.classList.add("activa");
+            imgWrapper.appendChild(img);
+            return img;
+        });
 
-    const titulo = document.createElement("h3");
-    titulo.textContent = producto.nombre;
+        // Si tiene más de 1 foto, agregamos puntitos y rotación con crossfade
+        if (producto.img.length > 1) {
+            const indicadores = document.createElement("div");
+            indicadores.classList.add("card-foto-dots");
 
-    const cantTalles = producto.talles.length;
-    const precioCurva = producto.precio;
+            const dotsDom = producto.img.map((_, idx) => {
+                const dot = document.createElement("span");
+                dot.classList.add("card-foto-dot");
+                if (idx === 0) dot.classList.add("activo");
+                indicadores.appendChild(dot);
+                return dot;
+            });
+            imgWrapper.appendChild(indicadores);
 
-    const precioPrincipal = document.createElement("p");
-    precioPrincipal.classList.add("precio-unitario");
-    precioPrincipal.textContent =
-      precioCurva > 0 ? formatearPesos(precioCurva) : "Consultar precio";
+            let indiceFoto = 0;
+            let intervaloFotos = null;
 
-    const subinfoCurva = document.createElement("p");
-    subinfoCurva.classList.add("subinfo-curva");
-    subinfoCurva.textContent = `Curva del ${producto.talles[0]} al ${producto.talles[cantTalles - 1]}`;
+            const mostrarSlide = (nuevoIndice) => {
+                indiceFoto = nuevoIndice;
+                imagenesDom.forEach((imgEl, i) => {
+                    imgEl.classList.toggle("activa", i === indiceFoto);
+                });
+                dotsDom.forEach((dotEl, i) => {
+                    dotEl.classList.toggle("activo", i === indiceFoto);
+                });
+            };
 
-    // Circulitos de colores
-    const filaSwatches = document.createElement("div");
-    filaSwatches.classList.add("swatches-card");
-    producto.colores.forEach((color) => {
-      const punto = document.createElement("span");
-      punto.classList.add("swatch-dot");
-      punto.style.backgroundColor = obtenerColorHex(color);
-      punto.title = color;
-      filaSwatches.appendChild(punto);
+            imgWrapper.addEventListener("mouseenter", () => {
+                mostrarSlide(1);
+                intervaloFotos = setInterval(() => {
+                    const siguiente = (indiceFoto + 1) % producto.img.length;
+                    mostrarSlide(siguiente);
+                }, 1400);
+            });
+
+            imgWrapper.addEventListener("mouseleave", () => {
+                clearInterval(intervaloFotos);
+                intervaloFotos = null;
+                mostrarSlide(0);
+            });
+        }
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = producto.nombre;
+
+        const cantTalles = producto.talles.length;
+        const precioCurva = producto.precio;
+
+        const precioPrincipal = document.createElement("p");
+        precioPrincipal.classList.add("precio-unitario");
+        precioPrincipal.textContent =
+            precioCurva > 0 ? formatearPesos(precioCurva) : "Consultar precio";
+
+        const subinfoCurva = document.createElement("p");
+        subinfoCurva.classList.add("subinfo-curva");
+        subinfoCurva.textContent = `Curva del ${producto.talles[0]} al ${producto.talles[cantTalles - 1]}`;
+
+        const filaSwatches = document.createElement("div");
+        filaSwatches.classList.add("swatches-card");
+        producto.colores.forEach((color) => {
+            const punto = document.createElement("span");
+            punto.classList.add("swatch-dot");
+            punto.style.backgroundColor = obtenerColorHex(color);
+            punto.title = color;
+            filaSwatches.appendChild(punto);
+        });
+
+        tarjeta.addEventListener("click", () => {
+            window.location.href = `./pages/producto.html?id=${producto.id}`;
+        });
+
+        tarjeta.append(imgWrapper, titulo, precioPrincipal, subinfoCurva, filaSwatches);
+        contenedor.appendChild(tarjeta);
     });
-
-    tarjeta.addEventListener("click", () => {
-      window.location.href = `./pages/producto.html?id=${producto.id}`;
-    });
-
-    tarjeta.append(
-      imgWrapper,
-      titulo,
-      precioPrincipal,
-      subinfoCurva,
-      filaSwatches,
-    );
-    contenedor.appendChild(tarjeta);
-  });
 };
-
 
 const configurarControles = () => {
   const botones = document.querySelectorAll(".btn-filtro");
