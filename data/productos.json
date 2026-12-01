@@ -2,6 +2,7 @@
   {
     "id": "1",
     "categoria": "Conjuntos",
+    "temporada": ["verano"],
     "nombre": "Conjunto Broderie",
     "descripcion": "Top halter y pollera-short. Tela: Hawai Broderie.",
     "img": [
@@ -16,6 +17,7 @@
   {
     "id": "2",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Campera Mia Eco",
     "descripcion": "Tela: Eco cuero con forrería interna.",
     "img": [
@@ -31,6 +33,7 @@
   {
     "id": "3",
     "categoria": "Tops y Remeras",
+    "temporada": ["verano"],
     "nombre": "Top de Broderie",
     "descripcion": "Top halter en tela broderie.",
     "img": [
@@ -43,6 +46,7 @@
   {
     "id": "4",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Campera Eco Cuero Cruzada",
     "descripcion": "Campera estilo biker cruzada en eco cuero.",
     "img": [
@@ -55,6 +59,7 @@
   {
     "id": "5",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Campera Bomber Eco Cuero",
     "descripcion": "Eco cuero sin corderito.",
     "img": [
@@ -70,6 +75,7 @@
   {
     "id": "6",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Bomber Gamuzada con Corderito",
     "descripcion": "Tela gamuzada con forrería interna de corderito.",
     "img": [
@@ -84,6 +90,7 @@
   {
     "id": "7",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Chaleco Eco Cuero con Tapa Cierre",
     "descripcion": "Eco cuero con interior de tafeta.",
     "img": [
@@ -99,6 +106,7 @@
   {
     "id": "8",
     "categoria": "Conjuntos",
+    "temporada": ["verano"],
     "nombre": "Conjunto Hawaii",
     "descripcion": "Chaleco con lazos y pollera-short en tela texturada.",
     "img": [
@@ -114,6 +122,7 @@
   {
     "id": "9",
     "categoria": "Shorts y Polleras",
+    "temporada": ["verano"],
     "nombre": "Short Pollera Cey Puffing",
     "descripcion": "Short pollera estampado floral en tela cey puffing.",
     "img": [
@@ -128,6 +137,7 @@
   {
     "id": "10",
     "categoria": "Tops y Remeras",
+    "temporada": ["invierno", "verano"],
     "nombre": "Remera Asimétrica Encaje",
     "descripcion": "Tela: Encaje.",
     "img": [
@@ -141,6 +151,7 @@
   {
     "id": "11",
     "categoria": "Camperas y Chalecos",
+    "temporada": ["invierno"],
     "nombre": "Bomber Eco Cuero con Corderito",
     "descripcion": "Eco cuero con forrería interna de corderito y broches a tono.",
     "img": [
@@ -155,6 +166,7 @@
   {
     "id": "12",
     "categoria": "Tops y Remeras",
+    "temporada": ["invierno", "verano"],
     "nombre": "Remera Oriental Encaje",
     "descripcion": "Remera cuello mao con detalle de botón en tela encaje.",
     "img": [

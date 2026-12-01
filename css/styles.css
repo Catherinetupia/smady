@@ -1169,3 +1169,42 @@ footer img:hover {
     color: var(--color-texto-suave);
     margin-top: 0.4rem;
 }
+
+/* --- RECOMENDADOS (detalle de producto) --- */
+.seccion-recomendados {
+    width: 100%;
+    max-width: 128rem;
+    margin: 6rem auto 2rem;
+}
+
+.titulo-recomendados {
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: var(--color-texto);
+    margin-bottom: 2.4rem;
+}
+
+.seccion-recomendados .contenedor-tarjetas {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.6rem;
+}
+
+@media (max-width: 900px) {
+    .seccion-recomendados {
+        margin-top: 4rem;
+    }
+
+    .seccion-recomendados .contenedor-tarjetas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.6rem;
+    }
+}
+
+/* Fundido al rotar las recomendaciones */
+.seccion-recomendados .contenedor-tarjetas {
+    transition: opacity 0.4s ease;
+}
+
+.seccion-recomendados .contenedor-tarjetas.saliendo {
+    opacity: 0;
+}

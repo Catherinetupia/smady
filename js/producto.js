@@ -9,6 +9,87 @@ import {
     coloresParaTodosLosTalles,
     precioDeCurva
 } from "./utils.js";
+import { crearTarjetaProducto } from "./tarjeta.js";
+
+// Mezcla al azar (Fisher-Yates) sin modificar la lista original
+const mezclar = (lista) => {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+};
+
+const POR_PAGINA = 4;        // cuántas recomendaciones se ven a la vez
+const INTERVALO_MS = 6000;   // cada cuánto rotan
+
+// Lista completa de los demás modelos: primero hasta 2 de la misma categoría, después el resto al azar
+const ordenarRecomendados = (actual, productos) => {
+    const otros = productos.filter((p) => p.id !== actual.id);
+    const mismaCategoria = mezclar(otros.filter((p) => p.categoria === actual.categoria)).slice(0, 2);
+    const idsElegidos = new Set(mismaCategoria.map((p) => p.id));
+    const otrasCategorias = mezclar(otros.filter((p) => p.categoria !== actual.categoria));
+    // Las que sobran de la misma categoría solo completan si no alcanzan las demás
+    const sobrantes = mezclar(otros.filter((p) => p.categoria === actual.categoria && !idsElegidos.has(p.id)));
+
+    const lista = [...mismaCategoria, ...otrasCategorias, ...sobrantes];
+    // La primera página también se mezcla entre sí
+    return [...mezclar(lista.slice(0, POR_PAGINA)), ...lista.slice(POR_PAGINA)];
+};
+
+// Ventana circular: al llegar al final vuelve a empezar
+const paginaDe = (lista, desde) =>
+    Array.from({ length: Math.min(POR_PAGINA, lista.length) }, (_, i) => lista[(desde + i) % lista.length]);
+
+const renderizarRecomendados = (actual, productos) => {
+    const seccion = document.getElementById("recomendados");
+    if (!seccion) return;
+
+    const lista = ordenarRecomendados(actual, productos);
+    if (!lista.length) return;
+
+    const titulo = document.createElement("h2");
+    titulo.classList.add("titulo-recomendados");
+    titulo.textContent = "También te puede interesar";
+
+    const grilla = document.createElement("div");
+    grilla.classList.add("contenedor-tarjetas");
+
+    const pintar = (desde) => {
+        grilla.replaceChildren(
+            ...paginaDe(lista, desde).map((p) =>
+                crearTarjetaProducto(p, { rutaImg: "../", urlProducto: "./producto.html" })
+            )
+        );
+    };
+
+    let desde = 0;
+    pintar(desde);
+    seccion.append(titulo, grilla);
+
+    // Con 4 o menos modelos no hay nada para rotar; y respetamos a quien pidió menos animaciones
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lista.length <= POR_PAGINA || sinMovimiento) return;
+
+    // Se pausa mientras el mouse (o el foco del teclado) está sobre la sección
+    let pausado = false;
+    seccion.addEventListener("mouseenter", () => (pausado = true));
+    seccion.addEventListener("mouseleave", () => (pausado = false));
+    seccion.addEventListener("focusin", () => (pausado = true));
+    seccion.addEventListener("focusout", () => (pausado = false));
+
+    setInterval(() => {
+        if (pausado || document.hidden) return;
+
+        grilla.classList.add("saliendo"); // fundido de salida
+        setTimeout(() => {
+            desde = (desde + POR_PAGINA) % lista.length;
+            pintar(desde);
+            grilla.classList.remove("saliendo");
+        }, 400);
+    }, INTERVALO_MS);
+};
 
 const renderizarDetalle = () => {
     actualizarContador(obtenerCarrito());
@@ -371,6 +452,7 @@ const renderizarDetalle = () => {
             );
 
             contenedor.append(colGaleria, colInfo);
+            renderizarRecomendados(producto, productos);
         })
         .catch((err) => {
             console.error("Error al cargar el producto:", err);
