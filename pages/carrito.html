@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Satisfy&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+    <title>Carrito · Smady Fabricantes</title>
+  </head>
+
+  <body>
+    <!-- Cinta superior -->
+    <div class="barra-superior">
+      VENTA POR CURVA
+    </div>
+
+    <!-- Header en 3 columnas (idéntico al inicio) -->
+    <header class="header-editorial">
+      <nav class="nav-izquierda">
+        <ul>
+          <li><a href="../index.html#catalogo">PRODUCTOS</a></li>
+          <li><a href="../index.html#como-comprar">CÓMO COMPRAR</a></li>
+        </ul>
+      </nav>
+
+      <div class="div-logo">
+        <a class="logo-marca" href="../index.html">
+          <span class="logo-titulo">Smady</span>
+        </a>
+      </div>
+
+      <div class="nav-derecha">
+        <a href="./pages/carrito.html" class="icono-header bolsa-link" aria-label="Carrito">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span id="contador-carrito" class="badge-carrito">0</span>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="seccion-carrito">
+        <div class="encabezado-coleccion">
+          <a href="../index.html" class="link-volver-carrito">← Seguir viendo el catálogo</a>
+          <h1 class="titulo-productos">Tu pedido</h1>
+          <p class="bajada-coleccion">
+            Revisá las curvas seleccionadas antes de enviar tu orden por WhatsApp.
+          </p>
+        </div>
+
+        <div id="contenedor-carrito" class="contenedor-carrito-lista"></div>
+        <div id="acciones-carrito" class="acciones-carrito"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Sitio realizado por CatheTC</p>
+      <nav>
+        <ul class="footer-list">
+          <li>
+            <a href="https://wa.me/5491130202998?text=Hola%20Smady!%20Quisiera%20hacer%20una%20consulta." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <img src="../img/whatsapp.jpg" alt="logo-whatsapp" />
+            </a>
+          </li>
+          <li>
+            <a href="https://www.tiktok.com/@smady.camperas" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+              <img src="../img/tiktok.jpg" alt="logo-tiktok" />
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </footer>
+
+    <script src="../js/carrito.js" type="module"></script>
+  </body>
+</html>
