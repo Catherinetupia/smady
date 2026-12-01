@@ -1170,30 +1170,52 @@ footer img:hover {
     margin-top: 0.4rem;
 }
 
-/* --- RECOMENDADOS (detalle de producto) --- */
+/* --- COLUMNA IZQUIERDA (GALERÍA + RECOMENDADOS) --- */
+.detalle-columna-izquierda {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+}
+
 .seccion-recomendados {
     width: 100%;
-    max-width: 128rem;
-    margin: 6rem auto 2rem;
+    margin: 0;
+    padding-top: 2.4rem;
+    border-top: 1px solid var(--color-borde);
 }
 
 .titulo-recomendados {
-    font-size: 2.2rem;
-    font-weight: 500;
+    font-size: 1.85rem;
+    font-weight: 600;
     color: var(--color-texto);
-    margin-bottom: 2.4rem;
+    margin-bottom: 1.8rem;
 }
 
 .seccion-recomendados .contenedor-tarjetas {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.6rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8rem;
+    transition: opacity 0.4s ease;
+}
+
+.seccion-recomendados .contenedor-tarjetas.saliendo {
+    opacity: 0;
+}
+
+.seccion-recomendados .card-editorial h3 {
+    font-size: 1.45rem;
+}
+
+.seccion-recomendados .precio-unitario {
+    font-size: 1.55rem;
+}
+
+.seccion-recomendados .swatch-dot {
+    width: 1.4rem;
+    height: 1.4rem;
 }
 
 @media (max-width: 900px) {
-    .seccion-recomendados {
-        margin-top: 4rem;
-    }
-
     .seccion-recomendados .contenedor-tarjetas {
         grid-template-columns: repeat(2, 1fr);
         gap: 1.6rem;
