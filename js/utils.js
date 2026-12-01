@@ -1,5 +1,5 @@
 // Número al que llegan los pedidos (formato internacional, sin + ni espacios)
-export const WHATSAPP_NUMERO = "5491151246676";
+export const WHATSAPP_NUMERO = "5491130202998";
 
 // Mapa de colores reales para los circulitos (swatches)
 export const MAPA_COLORES = {
