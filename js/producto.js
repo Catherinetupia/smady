@@ -328,8 +328,27 @@ const renderizarDetalle = () => {
       const totalSueltas = () =>
         Object.values(sueltas).reduce((acc, s) => acc + s.cantidad, 0);
 
+            // 1. Botón para desplegar
+      const btnDesplegarSueltas = document.createElement("button");
+      btnDesplegarSueltas.type = "button";
+      btnDesplegarSueltas.classList.add("btn-toggle-modo");
+      btnDesplegarSueltas.textContent = "+ Sumar prendas sueltas (opcional)";
+      btnDesplegarSueltas.style.marginTop = "1rem";
+
+      // 2. Caja oculta por defecto
       const cajaSueltas = document.createElement("div");
       cajaSueltas.classList.add("modal-selector-box");
+      cajaSueltas.style.display = "none"; // Oculto
+
+      // 3. Lógica del botón
+      let sueltasAbiertas = false;
+      btnDesplegarSueltas.addEventListener("click", () => {
+        sueltasAbiertas = !sueltasAbiertas;
+        cajaSueltas.style.display = sueltasAbiertas ? "flex" : "none";
+        btnDesplegarSueltas.textContent = sueltasAbiertas 
+          ? "− Ocultar prendas sueltas" 
+          : "+ Sumar prendas sueltas (opcional)";
+      });
 
       const renderizarSueltas = () => {
         cajaSueltas.innerHTML = "";
@@ -482,6 +501,7 @@ const renderizarDetalle = () => {
         descripcion,
         bloquePrecio,
         cajaSelector,
+        btnDesplegarSueltas, 
         cajaSueltas,
         resumenTotal,
         barraAgregar,
