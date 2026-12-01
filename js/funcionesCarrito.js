@@ -1,21 +1,16 @@
-import {guardarCarrito, obtenerCarrito, vaciarCarritoStorage} from "./storage.js";
-import {actualizarContador, mostrarMensaje} from "./ui.js";
+import { guardarCarrito, obtenerCarrito, vaciarCarritoStorage } from "./storage.js";
+import { actualizarContador } from "./ui.js";
 
-export const agregarAlCarrito = (producto) => {
+// En el carrito solo guardamos id + selección de colores por talle.
+// Nombre, precio y foto se leen del JSON al mostrar el carrito.
+export const agregarAlCarrito = (id, seleccion, cantidad = 1) => {
     const carrito = obtenerCarrito();
-    carrito.push(producto);
+
+    for (let i = 0; i < cantidad; i++) {
+        carrito.push({ id, seleccion: { ...seleccion } });
+    }
 
     guardarCarrito(carrito);
-
-    actualizarContador(carrito);
-};
-
-export const eliminarProducto = (indice) => {
-    const carrito = obtenerCarrito();
-    carrito.splice(indice, 1);
-
-    guardarCarrito(carrito);
-
     actualizarContador(carrito);
 };
 

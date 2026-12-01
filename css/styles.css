@@ -274,6 +274,8 @@ h1 {
 }
 
 .card-editorial {
+    text-decoration: none;
+    color: inherit;
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -341,105 +343,12 @@ h1 {
     display: inline-block;
 }
 
-/* --- MODAL RÁPIDO DE PRODUCTO --- */
-.modal {
-    position: fixed;
-    inset: 0;
-    background-color: rgba(45, 30, 26, 0.55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    z-index: 999;
-}
-
-.modal.oculto {
-    display: none;
-}
-
-.modal-contenido {
-    background-color: var(--color-tarjeta);
-    width: 100%;
-    max-width: 98rem;
-    max-height: 92vh;
-    border-radius: 1rem;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-}
-
-.modal-galeria {
-    position: relative;
-    background-color: var(--color-fondo);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.modal-galeria img {
-    width: 100%;
-    height: 100%;
-    max-height: 92vh;
-    object-fit: cover;
-    display: block;
-}
-
-.modal-dots {
-    position: absolute;
-    bottom: 1.6rem;
-    display: flex;
-    gap: 0.8rem;
-}
-
-.modal-dot {
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
-    border: 1px solid #fff;
-    background-color: rgba(255, 255, 255, 0.45);
-    cursor: pointer;
-}
-
-.modal-dot.activo {
-    background-color: var(--color-primario);
-    border-color: var(--color-primario);
-}
-
-.modal-info {
-    padding: 2.8rem 3.2rem;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
-}
-
-.btn-cerrar-modal {
-    align-self: flex-end;
-    background-color: var(--color-primario);
-    color: #fff;
-    border: none;
-    padding: 0.6rem 1.5rem;
-    border-radius: 2rem;
-    font-family: inherit;
-    font-size: 1.25rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
+/* --- SELECTOR DE CURVA (detalle de producto) --- */
 .modal-meta {
     font-size: 1.1rem;
     font-weight: 600;
     letter-spacing: 0.14rem;
     color: var(--color-primario);
-}
-
-.modal-info h2 {
-    font-size: 2.8rem;
-    font-weight: 600;
-    color: var(--color-texto);
-    line-height: 1.2;
 }
 
 .modal-desc {
@@ -457,11 +366,6 @@ h1 {
     font-size: 1.1rem;
     font-weight: 500;
     letter-spacing: 0.1rem;
-    color: var(--color-texto-suave);
-}
-
-.modal-precio-sub {
-    font-size: 1.3rem;
     color: var(--color-texto-suave);
 }
 
@@ -692,17 +596,6 @@ h1 {
     max-width: 32rem;
 }
 
-.btn-vaciar-carrito {
-    background-color: transparent;
-    color: var(--color-primario);
-    border: 2px solid var(--color-primario);
-}
-
-.btn-vaciar-carrito:hover {
-    background-color: var(--color-primario);
-    color: var(--color-tarjeta);
-}
-
 .total-carrito {
     font-size: 2.4rem;
     font-weight: 700;
@@ -764,14 +657,6 @@ footer img:hover {
         text-align: left;
     }
 
-    .modal-contenido {
-        grid-template-columns: 1fr;
-        max-height: 94vh;
-    }
-
-    .modal-galeria img {
-        max-height: 40vh;
-    }
 }
 
 /* --- ESTILOS TABLA EDITORIAL DEL CARRITO --- */
@@ -958,20 +843,6 @@ footer img:hover {
     font-size: 2.5rem;
     color: var(--color-primario);
     margin-left: 0.8rem;
-}
-
-.btn-vaciar-link {
-    background: transparent;
-    border: none;
-    color: var(--color-texto-suave);
-    font-family: inherit;
-    font-size: 1.35rem;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.btn-vaciar-link:hover {
-    color: var(--color-primario);
 }
 
 .mensaje-carrito-vacio {
@@ -1272,4 +1143,16 @@ footer img:hover {
 .card-foto-dot.activo {
     background-color: var(--color-primario);
     transform: scale(1.25);
+}
+
+/* --- Estados nuevos --- */
+.btn.agregado,
+.btn.agregado:hover {
+    background-color: #2E6F40;
+}
+
+.nota-total {
+    font-size: 1.25rem;
+    color: var(--color-texto-suave);
+    margin-top: 0.4rem;
 }

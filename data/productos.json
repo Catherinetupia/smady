@@ -3,7 +3,7 @@
     "id": "1",
     "categoria": "Conjuntos",
     "nombre": "Conjunto Broderie",
-    "descripcion": "Top halter y pollera-short. Tela: Hawai Broderie. Curva del 2 al 6.",
+    "descripcion": "Top halter y pollera-short. Tela: Hawai Broderie.",
     "img": [
       "img/broderie/broderie-1.jpg",
       "img/broderie/broderie-2.jpg",
@@ -17,7 +17,7 @@
     "id": "2",
     "categoria": "Camperas y Chalecos",
     "nombre": "Campera Mia Eco",
-    "descripcion": "Tela: Eco cuero con forrería interna. Curva del 2 al 4.",
+    "descripcion": "Tela: Eco cuero con forrería interna.",
     "img": [
       "img/campera-mia-eco/1.jpg",
       "img/campera-mia-eco/2.jpg",
@@ -32,7 +32,7 @@
     "id": "3",
     "categoria": "Tops y Remeras",
     "nombre": "Top de Broderie",
-    "descripcion": "Top halter en tela broderie. Curva del 2 al 6.",
+    "descripcion": "Top halter en tela broderie.",
     "img": [
       "img/top-broderie/1.jpg"
     ],
@@ -44,7 +44,7 @@
     "id": "4",
     "categoria": "Camperas y Chalecos",
     "nombre": "Campera Eco Cuero Cruzada",
-    "descripcion": "Campera estilo biker cruzada en eco cuero. Curva del 2 al 4.",
+    "descripcion": "Campera estilo biker cruzada en eco cuero.",
     "img": [
       "img/campera-cruzada/1.jpg"
     ],
@@ -56,7 +56,7 @@
     "id": "5",
     "categoria": "Camperas y Chalecos",
     "nombre": "Campera Bomber Eco Cuero",
-    "descripcion": "Eco cuero sin corderito. Curva del 1 al 3 (Chocolate disponible solo en talle 3).",
+    "descripcion": "Eco cuero sin corderito.",
     "img": [
       "img/campera-bomber/1.jpg",
       "img/campera-bomber/2.jpg",
@@ -64,13 +64,14 @@
     ],
     "precio": 0,
     "talles": ["1", "2", "3"],
-    "colores": ["Camel", "Hueso", "Bordo", "Negro", "Beige", "Chocolate (solo talle 3)"]
+    "colores": ["Camel", "Hueso", "Bordo", "Negro", "Beige", "Chocolate"],
+    "restricciones": { "Chocolate": ["3"] }
   },
   {
     "id": "6",
     "categoria": "Camperas y Chalecos",
     "nombre": "Bomber Gamuzada con Corderito",
-    "descripcion": "Tela gamuzada con forrería interna de corderito. Curva del 1 al 3.",
+    "descripcion": "Tela gamuzada con forrería interna de corderito.",
     "img": [
       "img/bomber-gamuzada/1.jpg",
       "img/bomber-gamuzada/2.jpg",
@@ -84,7 +85,7 @@
     "id": "7",
     "categoria": "Camperas y Chalecos",
     "nombre": "Chaleco Eco Cuero con Tapa Cierre",
-    "descripcion": "Eco cuero con interior de tafeta. Curva del 2 al 6 (Bordó disponible en talles 4, 5 y 6).",
+    "descripcion": "Eco cuero con interior de tafeta.",
     "img": [
       "img/chaleco-eco-cuero/1.jpg",
       "img/chaleco-eco-cuero/2.jpg",
@@ -92,13 +93,14 @@
     ],
     "precio": 0,
     "talles": ["2", "3", "4", "5", "6"],
-    "colores": ["Camel", "Negro", "Blanco", "Beige", "Chocolate", "Bordó (talles 4, 5 y 6)"]
+    "colores": ["Camel", "Negro", "Blanco", "Beige", "Chocolate", "Bordó"],
+    "restricciones": { "Bordó": ["4", "5", "6"] }
   },
   {
     "id": "8",
     "categoria": "Conjuntos",
     "nombre": "Conjunto Hawaii",
-    "descripcion": "Chaleco con lazos y pollera-short en tela texturada. Curva del 2 al 6.",
+    "descripcion": "Chaleco con lazos y pollera-short en tela texturada.",
     "img": [
       "img/conjunto-hawaii/1.jpg",
       "img/conjunto-hawaii/2.jpg",
@@ -113,7 +115,7 @@
     "id": "9",
     "categoria": "Shorts y Polleras",
     "nombre": "Short Pollera Cey Puffing",
-    "descripcion": "Short pollera estampado floral en tela cey puffing. Curva del 2 al 6.",
+    "descripcion": "Short pollera estampado floral en tela cey puffing.",
     "img": [
       "img/short-pollera-cey/1.jpg",
       "img/short-pollera-cey/2.jpg",
@@ -127,7 +129,7 @@
     "id": "10",
     "categoria": "Tops y Remeras",
     "nombre": "Remera Asimétrica Encaje",
-    "descripcion": "Tela: Encaje. Curva del 2 al 4.",
+    "descripcion": "Tela: Encaje.",
     "img": [
       "img/asimetrica/1.jpg",
       "img/asimetrica/2.jpg"
@@ -140,7 +142,7 @@
     "id": "11",
     "categoria": "Camperas y Chalecos",
     "nombre": "Bomber Eco Cuero con Corderito",
-    "descripcion": "Eco cuero con forrería interna de corderito y broches a tono. Curva del 1 al 3.",
+    "descripcion": "Eco cuero con forrería interna de corderito y broches a tono.",
     "img": [
       "img/bomber-eco-cuero-corderito/1.jpg",
       "img/bomber-eco-cuero-corderito/2.jpg",
@@ -153,8 +155,8 @@
   {
     "id": "12",
     "categoria": "Tops y Remeras",
-    "nombre": "Reme Oriental Encaje",
-    "descripcion": "Remera cuello mao con detalle de botón en tela encaje. Curva del 2 al 4.",
+    "nombre": "Remera Oriental Encaje",
+    "descripcion": "Remera cuello mao con detalle de botón en tela encaje.",
     "img": [
       "img/reme-oriental/1.jpg",
       "img/reme-oriental/2.jpg"

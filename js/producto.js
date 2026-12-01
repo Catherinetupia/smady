@@ -1,51 +1,21 @@
 import { agregarAlCarrito } from "./funcionesCarrito.js";
 import { obtenerCarrito } from "./storage.js";
 import { actualizarContador } from "./ui.js";
-
-const MAPA_COLORES = {
-    "negro": "#1c1c1c",
-    "negro opaco": "#262626",
-    "negro brilloso": "#0d0d0d",
-    "blanco": "#ffffff",
-    "natural": "#f4efe6",
-    "hueso": "#ede6d6",
-    "crema": "#f5ebd6",
-    "beige": "#d8c3a5",
-    "vizón": "#a38f7c",
-    "camel": "#b88655",
-    "chocolate": "#4e3124",
-    "celeste": "#9ec5e6",
-    "bordo": "#6e1d26",
-    "bordó": "#6e1d26",
-    "vino": "#5c1622",
-    "verde inglés": "#264734",
-    "verde menta": "#98d4bb",
-    "gris melange": "#9e9e9e",
-    "gris": "#8c8c8c",
-    "rosa": "#f2b8c6",
-    "lila": "#c3aed6"
-};
-
-const obtenerColorHex = (nombreColor) => {
-    const limpio = nombreColor.toLowerCase().split("(")[0].trim();
-    return MAPA_COLORES[limpio] || "#cbb8a0";
-};
-
-const formatearPesos = (valor) => {
-    if (!valor || valor === 0) return "Consultar precio";
-    return `$ ${valor.toLocaleString("es-AR")}`;
-};
+import {
+    obtenerColorHex,
+    formatearPesos,
+    cargarProductos,
+    coloresParaTalle,
+    coloresParaTodosLosTalles
+} from "./utils.js";
 
 const renderizarDetalle = () => {
-    const carrito = obtenerCarrito();
-    actualizarContador(carrito);
+    actualizarContador(obtenerCarrito());
 
     const contenedor = document.getElementById("detalle-producto");
-    const params = new URLSearchParams(window.location.search);
-    const idProducto = params.get("id");
+    const idProducto = new URLSearchParams(window.location.search).get("id");
 
-    fetch("../data/productos.json")
-        .then((res) => res.json())
+    cargarProductos("../data/productos.json")
         .then((productos) => {
             const producto = productos.find((p) => p.id === idProducto);
 
@@ -54,14 +24,20 @@ const renderizarDetalle = () => {
                 return;
             }
 
-            let modoCombinar = false;
-            let colorUnico = producto.colores[0];
-            let cantidadCurvas = 1;
-            const coloresPorTalle = {};
-            producto.talles.forEach((t) => (coloresPorTalle[t] = producto.colores[0]));
+            document.title = `${producto.nombre} · S'Mady`;
 
             const cantTalles = producto.talles.length;
             const precioCurva = producto.precio;
+            const textoCurva = `Curva del ${producto.talles[0]} al ${producto.talles[cantTalles - 1]}`;
+
+            // Colores que sirven para toda la curva (los que tienen restricción de talle quedan solo para "combinar")
+            const coloresCurvaCompleta = coloresParaTodosLosTalles(producto);
+
+            let modoCombinar = false;
+            let colorUnico = coloresCurvaCompleta[0] || producto.colores[0];
+            let cantidadCurvas = 1;
+            const coloresPorTalle = {};
+            producto.talles.forEach((t) => (coloresPorTalle[t] = colorUnico));
 
             // --- COLUMNA IZQUIERDA: GALERÍA CON MINIATURAS ---
             const colGaleria = document.createElement("div");
@@ -108,7 +84,7 @@ const renderizarDetalle = () => {
 
             const metaCat = document.createElement("p");
             metaCat.classList.add("modal-meta");
-            metaCat.textContent = `${producto.categoria.toUpperCase()} · CURVA DEL ${producto.talles[0]} AL ${producto.talles[cantTalles - 1]}`;
+            metaCat.textContent = `${producto.categoria.toUpperCase()} · ${textoCurva.toUpperCase()}`;
 
             const titulo = document.createElement("h2");
             titulo.textContent = producto.nombre;
@@ -128,12 +104,25 @@ const renderizarDetalle = () => {
             const cajaSelector = document.createElement("div");
             cajaSelector.classList.add("modal-selector-box");
 
+            const crearSwatch = (color, seleccionado, mini, alElegir) => {
+                const btnColor = document.createElement("button");
+                btnColor.type = "button";
+                btnColor.classList.add("swatch-btn");
+                if (mini) btnColor.classList.add("mini");
+                if (seleccionado) btnColor.classList.add("seleccionado");
+                btnColor.style.backgroundColor = obtenerColorHex(color);
+                btnColor.title = color;
+                btnColor.setAttribute("aria-label", color);
+                btnColor.addEventListener("click", alElegir);
+                return btnColor;
+            };
+
             const renderizarSelectorColores = () => {
                 cajaSelector.innerHTML = "";
 
                 const cabecera = document.createElement("p");
                 cabecera.classList.add("selector-titulo");
-                cabecera.innerHTML = `<strong>Curva del ${producto.talles[0]} al ${producto.talles[cantTalles - 1]}</strong> · 1 prenda de cada talle`;
+                cabecera.innerHTML = `<strong>${textoCurva}</strong> · 1 prenda de cada talle`;
                 cajaSelector.appendChild(cabecera);
 
                 if (!modoCombinar) {
@@ -144,21 +133,31 @@ const renderizarDetalle = () => {
 
                     const rowSwatches = document.createElement("div");
                     rowSwatches.classList.add("modal-swatches");
-                    producto.colores.forEach((color) => {
-                        const btnColor = document.createElement("button");
-                        btnColor.type = "button";
-                        btnColor.classList.add("swatch-btn");
-                        if (color === colorUnico) btnColor.classList.add("seleccionado");
-                        btnColor.style.backgroundColor = obtenerColorHex(color);
-                        btnColor.title = color;
-                        btnColor.addEventListener("click", () => {
-                            colorUnico = color;
-                            producto.talles.forEach((t) => (coloresPorTalle[t] = color));
-                            renderizarSelectorColores();
-                        });
-                        rowSwatches.appendChild(btnColor);
+                    coloresCurvaCompleta.forEach((color) => {
+                        rowSwatches.appendChild(
+                            crearSwatch(color, color === colorUnico, false, () => {
+                                colorUnico = color;
+                                producto.talles.forEach((t) => (coloresPorTalle[t] = color));
+                                renderizarSelectorColores();
+                            })
+                        );
                     });
                     cajaSelector.appendChild(rowSwatches);
+
+                    // Aviso de colores que no están en todos los talles
+                    const restringidos = producto.colores.filter((c) => !coloresCurvaCompleta.includes(c));
+                    if (restringidos.length) {
+                        const nota = document.createElement("p");
+                        nota.classList.add("selector-sublabel");
+                        nota.textContent =
+                            restringidos
+                                .map((c) => {
+                                    const talles = producto.restricciones[c];
+                                    return `${c}: solo talle${talles.length > 1 ? "s" : ""} ${talles.join(", ")}`;
+                                })
+                                .join(" · ") + ". Para usarlo, combiná colores por talle.";
+                        cajaSelector.appendChild(nota);
+                    }
 
                     const btnModo = document.createElement("button");
                     btnModo.type = "button";
@@ -176,6 +175,9 @@ const renderizarDetalle = () => {
                     btnVolverUnico.textContent = "Usar un solo color";
                     btnVolverUnico.addEventListener("click", () => {
                         modoCombinar = false;
+                        // Al volver a un solo color, TODA la curva pasa a ese color
+                        // (así lo que se ve en pantalla es lo que se agrega al carrito)
+                        producto.talles.forEach((t) => (coloresPorTalle[t] = colorUnico));
                         renderizarSelectorColores();
                     });
                     cajaSelector.appendChild(btnVolverUnico);
@@ -190,18 +192,13 @@ const renderizarDetalle = () => {
 
                         const grupoPuntos = document.createElement("div");
                         grupoPuntos.classList.add("modal-swatches-mini");
-                        producto.colores.forEach((color) => {
-                            const btnColor = document.createElement("button");
-                            btnColor.type = "button";
-                            btnColor.classList.add("swatch-btn", "mini");
-                            if (coloresPorTalle[talle] === color) btnColor.classList.add("seleccionado");
-                            btnColor.style.backgroundColor = obtenerColorHex(color);
-                            btnColor.title = color;
-                            btnColor.addEventListener("click", () => {
-                                coloresPorTalle[talle] = color;
-                                renderizarSelectorColores();
-                            });
-                            grupoPuntos.appendChild(btnColor);
+                        coloresParaTalle(producto, talle).forEach((color) => {
+                            grupoPuntos.appendChild(
+                                crearSwatch(color, coloresPorTalle[talle] === color, true, () => {
+                                    coloresPorTalle[talle] = color;
+                                    renderizarSelectorColores();
+                                })
+                            );
                         });
 
                         fila.append(infoTalle, grupoPuntos);
@@ -217,12 +214,12 @@ const renderizarDetalle = () => {
             resumenTotal.classList.add("modal-total-bloque");
 
             const actualizarTotal = () => {
-                const total = precioCurva * cantidadCurvas;
+                const detalle = `${cantidadCurvas} ${cantidadCurvas === 1 ? "curva" : "curvas"} (${cantidadCurvas * cantTalles} prendas en total)`;
                 resumenTotal.innerHTML =
                     precioCurva > 0
-                        ? `<p class="modal-total-monto">${formatearPesos(total)}</p>
-                           <p class="modal-total-detalle">${cantidadCurvas} ${cantidadCurvas === 1 ? "curva" : "curvas"} (${cantidadCurvas * cantTalles} prendas en total)</p>`
-                        : `<p class="modal-total-detalle">${cantidadCurvas} ${cantidadCurvas === 1 ? "curva" : "curvas"} seleccionada(s)</p>`;
+                        ? `<p class="modal-total-monto">${formatearPesos(precioCurva * cantidadCurvas)}</p>
+                           <p class="modal-total-detalle">${detalle}</p>`
+                        : `<p class="modal-total-detalle">${detalle} · precio a consultar</p>`;
             };
             actualizarTotal();
 
@@ -232,9 +229,9 @@ const renderizarDetalle = () => {
             const controlCant = document.createElement("div");
             controlCant.classList.add("control-cantidad");
             controlCant.innerHTML = `
-                <button type="button" id="btn-menos">−</button>
+                <button type="button" id="btn-menos" aria-label="Menos curvas">−</button>
                 <span id="span-cant">1</span>
-                <button type="button" id="btn-mas">+</button>
+                <button type="button" id="btn-mas" aria-label="Más curvas">+</button>
             `;
 
             controlCant.querySelector("#btn-menos").addEventListener("click", () => {
@@ -257,20 +254,14 @@ const renderizarDetalle = () => {
             btnAgregar.textContent = "Agregar curva al carrito";
 
             btnAgregar.addEventListener("click", () => {
-                const seleccionFinal = { ...coloresPorTalle };
-                for (let i = 0; i < cantidadCurvas; i++) {
-                    agregarAlCarrito({
-                        ...producto,
-                        seleccion: seleccionFinal
-                    });
-                }
+                agregarAlCarrito(producto.id, coloresPorTalle, cantidadCurvas);
 
                 btnAgregar.textContent = "✓ Curva agregada";
-                btnAgregar.style.backgroundColor = "#2E6F40";
+                btnAgregar.classList.add("agregado");
 
                 setTimeout(() => {
                     btnAgregar.textContent = "Agregar curva al carrito";
-                    btnAgregar.style.backgroundColor = "";
+                    btnAgregar.classList.remove("agregado");
                 }, 1500);
             });
 
@@ -289,7 +280,10 @@ const renderizarDetalle = () => {
 
             contenedor.append(colGaleria, colInfo);
         })
-        .catch((err) => console.error("Error al cargar el producto:", err));
+        .catch((err) => {
+            console.error("Error al cargar el producto:", err);
+            contenedor.innerHTML = `<p>No pudimos cargar el producto. <a href="../index.html">Volver al catálogo</a></p>`;
+        });
 };
 
 document.addEventListener("DOMContentLoaded", renderizarDetalle);
