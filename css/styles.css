@@ -191,15 +191,34 @@ h1 {
 }
 
 /* --- FILTROS EN PÍLDORA --- */
+
 .filtros-categorias {
     display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;       
+    overflow-x: auto;        
     gap: 1rem;
     margin-bottom: 2.4rem;
+    padding-bottom: 1rem;    
+    width: 100%;
+    justify-content: flex-start; 
+    scrollbar-width: none;   
+    -ms-overflow-style: none; 
+    cursor: grab;
+}
+
+.filtros-categorias:active {
+    cursor: grabbing; 
+}
+
+/* Ocultar en Chrome/Safari */
+.filtros-categorias::-webkit-scrollbar {
+    display: none;
 }
 
 .btn-filtro {
+    user-select: none; 
+    -webkit-user-drag: none;
+    flex-shrink: 0;          /* Evita que los botones se achiquen */
     background-color: var(--color-tarjeta);
     color: var(--color-texto);
     border: 1px solid var(--color-borde);

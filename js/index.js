@@ -58,6 +58,8 @@ const mostrarProductos = (lista) => {
 
 const configurarControles = () => {
   const botones = document.querySelectorAll(".btn-filtro");
+  
+  // 1. Lógica de los botones de categorías
   botones.forEach((boton) => {
     boton.addEventListener("click", () => {
       botones.forEach((b) => b.classList.remove("activo"));
@@ -65,7 +67,62 @@ const configurarControles = () => {
       categoriaActual = boton.dataset.categoria;
       aplicarFiltros();
     });
+  }); // <-- Aquí se cierra el forEach correctamente
+
+  // 2. Lógica del buscador
+  document.getElementById("input-buscador").addEventListener("input", (e) => {
+    textoBusqueda = e.target.value;
+    aplicarFiltros();
   });
+
+  // 3. Lógica del filtro por talle
+  document.getElementById("select-talle").addEventListener("change", (e) => {
+    talleActual = e.target.value;
+    aplicarFiltros();
+  });
+
+  // 4. Lógica del filtro por temporada
+  document.getElementById("select-temporada").addEventListener("change", (e) => {
+    temporadaActual = e.target.value;
+    aplicarFiltros();
+  });
+
+  // 5. Lógica para correr los filtros con la rueda del mouse
+    // Lógica para arrastrar los filtros con clic izquierdo
+  const filtrosContainer = document.getElementById("filtros-categorias");
+  if (filtrosContainer) {
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    // 1. Cuando apretás el clic izquierdo
+    filtrosContainer.addEventListener("mousedown", (e) => {
+      isDown = true;
+      // Calculamos desde dónde empezamos a arrastrar
+      startX = e.pageX - filtrosContainer.offsetLeft;
+      scrollLeft = filtrosContainer.scrollLeft;
+    });
+
+    // 2. Cuando soltás el clic o salís del contenedor
+    filtrosContainer.addEventListener("mouseleave", () => {
+      isDown = false;
+    });
+    filtrosContainer.addEventListener("mouseup", () => {
+      isDown = false;
+    });
+
+    // 3. Cuando movés el mouse mientras está apretado
+    filtrosContainer.addEventListener("mousemove", (e) => {
+      if (!isDown) return; // Si no está apretado, no hacemos nada
+      e.preventDefault(); // Evita que se seleccione el texto mientras arrastrás
+      
+      const x = e.pageX - filtrosContainer.offsetLeft;
+      // Calculamos cuánto se movió y lo aplicamos al scroll
+      const walk = (x - startX) * 1.25; // El *2 es la velocidad del arrastre
+      filtrosContainer.scrollLeft = scrollLeft - walk;
+    });
+  }
+};
 
   document.getElementById("input-buscador").addEventListener("input", (e) => {
     textoBusqueda = e.target.value;
@@ -81,7 +138,6 @@ const configurarControles = () => {
     temporadaActual = e.target.value;
     aplicarFiltros();
   });
-};
 
 const iniciarCatalogo = () => {
   actualizarContador(obtenerCarrito());

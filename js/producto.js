@@ -201,9 +201,8 @@ const renderizarDetalle = () => {
       bloquePrecio.classList.add("modal-precio-bloque");
       bloquePrecio.innerHTML =
         precioPrenda > 0
-          ? `<p class="modal-precio-unit">${formatearPesos(precioPrenda)} <span>POR PRENDA · CURVA COMPLETA ${formatearPesos(totalCurva)} (${cantTalles} PRENDAS)</span></p>`
+          ? `<p class="modal-precio-unit">${formatearPesos(precioPrenda)} c/u <span>CURVA COMPLETA ${formatearPesos(totalCurva)} (${cantTalles} PRENDAS)</span></p>`
           : `<p class="modal-precio-unit">Consultar precio</p>`;
-
       // Caja de selección con circulitos de colores
       const cajaSelector = document.createElement("div");
       cajaSelector.classList.add("modal-selector-box");
@@ -328,7 +327,7 @@ const renderizarDetalle = () => {
       const totalSueltas = () =>
         Object.values(sueltas).reduce((acc, s) => acc + s.cantidad, 0);
 
-            // 1. Botón para desplegar
+      // 1. Botón para desplegar
       const btnDesplegarSueltas = document.createElement("button");
       btnDesplegarSueltas.type = "button";
       btnDesplegarSueltas.classList.add("btn-toggle-modo");
@@ -345,8 +344,8 @@ const renderizarDetalle = () => {
       btnDesplegarSueltas.addEventListener("click", () => {
         sueltasAbiertas = !sueltasAbiertas;
         cajaSueltas.style.display = sueltasAbiertas ? "flex" : "none";
-        btnDesplegarSueltas.textContent = sueltasAbiertas 
-          ? "− Ocultar prendas sueltas" 
+        btnDesplegarSueltas.textContent = sueltasAbiertas
+          ? "− Ocultar prendas sueltas"
           : "+ Sumar prendas sueltas (opcional)";
       });
 
@@ -501,7 +500,7 @@ const renderizarDetalle = () => {
         descripcion,
         bloquePrecio,
         cajaSelector,
-        btnDesplegarSueltas, 
+        btnDesplegarSueltas,
         cajaSueltas,
         resumenTotal,
         barraAgregar,

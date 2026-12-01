@@ -10,7 +10,7 @@
       "img/broderie/broderie-2.jpg",
       "img/broderie/broderie-3.jpg"
     ],
-    "precio": 0,
+    "precio": 10500,
     "talles": ["2", "3", "4", "5", "6"],
     "colores": ["Negro", "Chocolate", "Vizón", "Celeste", "Beige", "Blanco"]
   },
@@ -52,7 +52,7 @@
     "img": [
       "img/campera-cruzada/1.jpg"
     ],
-    "precio": 0,
+    "precio": 12000,
     "talles": ["2", "3", "4"],
     "colores": ["Negro", "Chocolate"]
   },
@@ -67,7 +67,7 @@
       "img/campera-bomber/2.jpg",
       "img/campera-bomber/3.jpg"
     ],
-    "precio": 0,
+    "precio": 17000,
     "talles": ["1", "2", "3"],
     "colores": ["Camel", "Hueso", "Bordo", "Negro", "Beige", "Chocolate"],
     "restricciones": { "Chocolate": ["3"] }
@@ -98,7 +98,7 @@
       "img/chaleco-eco-cuero/2.jpg",
       "img/chaleco-eco-cuero/3.jpg"
     ],
-    "precio": 0,
+    "precio": 11000,
     "talles": ["2", "3", "4", "5", "6"],
     "colores": ["Camel", "Negro", "Blanco", "Beige", "Chocolate", "Bordó"],
     "restricciones": { "Bordó": ["4", "5", "6"] }
@@ -115,7 +115,7 @@
       "img/conjunto-hawaii/3.jpg",
       "img/conjunto-hawaii/4.jpg"
     ],
-    "precio": 0,
+    "precio": 9000,
     "talles": ["2", "3", "4", "5", "6"],
     "colores": ["Negro", "Celeste", "Beige", "Verde Menta", "Rosa", "Blanco"]
   },
@@ -130,14 +130,14 @@
       "img/short-pollera-cey/2.jpg",
       "img/short-pollera-cey/3.jpg"
     ],
-    "precio": 0,
+    "precio": 4500,
     "talles": ["2", "3", "4", "5", "6"],
     "colores": ["Negro", "Gris", "Crema"]
   },
   {
     "id": "10",
     "categoria": "Tops y Remeras",
-    "temporada": ["invierno", "verano"],
+    "temporada": ["verano"],
     "nombre": "Remera Asimétrica Encaje",
     "descripcion": "Tela: Encaje.",
     "img": [
@@ -166,7 +166,7 @@
   {
     "id": "12",
     "categoria": "Tops y Remeras",
-    "temporada": ["invierno", "verano"],
+    "temporada": ["verano"],
     "nombre": "Remera Oriental Encaje",
     "descripcion": "Remera cuello mao con detalle de botón en tela encaje.",
     "img": [

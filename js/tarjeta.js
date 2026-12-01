@@ -70,15 +70,27 @@ export const crearTarjetaProducto = (producto, { rutaImg, urlProducto }) => {
   const titulo = document.createElement("h3");
   titulo.textContent = producto.nombre;
 
-  const precioPrincipal = document.createElement("p");
+    const precioPrincipal = document.createElement("p");
   precioPrincipal.classList.add("precio-unitario");
-  precioPrincipal.textContent = formatearPesos(producto.precio);
+  
+  if (producto.precio > 0) {
+    // Acá ponemos el precio y el "c/u" con el mismo estilo (negrita y mismo tamaño)
+    precioPrincipal.textContent = `${formatearPesos(producto.precio)} c/u`;
+  } else {
+    precioPrincipal.textContent = formatearPesos(producto.precio);
+  }
 
   const subinfoCurva = document.createElement("p");
   subinfoCurva.classList.add("subinfo-curva");
-  const textoCurva = `Curva del ${producto.talles[0]} al ${producto.talles[producto.talles.length - 1]}`;
-  subinfoCurva.textContent =
-    producto.precio > 0 ? `Por prenda · ${textoCurva}` : textoCurva;
+  
+  if (producto.precio > 0) {
+    const totalCurva = producto.precio * producto.talles.length;
+    // Quitamos el "Por prenda ·" y dejamos la curva con el total
+    subinfoCurva.textContent = `Curva del ${producto.talles[0]} al ${producto.talles[producto.talles.length - 1]} · ${formatearPesos(totalCurva)}`;
+  } else {
+    // Si no tiene precio, solo mostramos los talles
+    subinfoCurva.textContent = `Curva del ${producto.talles[0]} al ${producto.talles[producto.talles.length - 1]}`;
+  }
 
   const filaSwatches = document.createElement("div");
   filaSwatches.classList.add("swatches-card");
