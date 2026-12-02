@@ -1403,3 +1403,40 @@ footer img:hover {
 .campo-entrega select:focus {
     border-color: var(--color-primario);
 }
+
+/* --- VISOR DE IMAGEN AMPLIADA (LIGHTBOX) --- */
+#visor-imagen {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 9999; 
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    cursor: zoom-out; /* El cursor indica que se puede cerrar */
+    backdrop-filter: blur(4px);
+}
+
+#visor-imagen.lightbox-activo {
+    display: flex; 
+}
+
+#imagen-ampliada {
+    max-width: 90%;
+    max-height: 90vh;
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    cursor: default; /* Para que no parezca que se cierra tocando la foto */
+}
+
+/* Cursores de lupa y manito */
+.foto-principal {
+    cursor: zoom-in; 
+}
+
+.miniatura {
+    cursor: pointer; 
+}

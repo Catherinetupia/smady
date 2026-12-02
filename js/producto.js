@@ -116,6 +116,25 @@ const renderizarDetalle = () => {
   const contenedor = document.getElementById("detalle-producto");
   const idProducto = new URLSearchParams(window.location.search).get("id");
 
+    // --- FUNCIÓN MAESTRA DEL VISOR (Lightbox) ---
+  const visor = document.getElementById("visor-imagen");
+  const imagenAmpliada = document.getElementById("imagen-ampliada");
+
+  const abrirVisor = (src) => {
+    if (visor && imagenAmpliada) {
+      imagenAmpliada.src = src;
+      visor.classList.add("lightbox-activo");
+    }
+  };
+
+  // Esto hace que al tocar el fondo oscuro se cierre
+  if (visor) {
+    visor.addEventListener("click", (e) => {
+      if (e.target === visor) {
+        visor.classList.remove("lightbox-activo");
+      }
+    });
+  }
   cargarProductos("../data/productos.json")
     .then((productos) => {
       const producto = productos.find((p) => p.id === idProducto);
@@ -150,6 +169,11 @@ const renderizarDetalle = () => {
       imgPrincipal.src = `../${producto.img[0]}`;
       imgPrincipal.alt = producto.nombre;
 
+      // Al hacer clic en la foto principal, abrimos el visor
+      imgPrincipal.addEventListener("click", () => {
+        abrirVisor(imgPrincipal.src);
+      });
+      
       if (producto.img.length > 1) {
         const tiraMiniaturas = document.createElement("div");
         tiraMiniaturas.classList.add("tira-miniaturas");
@@ -201,8 +225,9 @@ const renderizarDetalle = () => {
       bloquePrecio.classList.add("modal-precio-bloque");
       bloquePrecio.innerHTML =
         precioPrenda > 0
-          ? `<p class="modal-precio-unit">${formatearPesos(precioPrenda)} c/u <span>CURVA COMPLETA ${formatearPesos(totalCurva)} (${cantTalles} PRENDAS)</span></p>`
+          ? `<p class="modal-precio-unit">${formatearPesos(precioPrenda)} <span>POR PRENDA · CURVA COMPLETA ${formatearPesos(totalCurva)} (${cantTalles} PRENDAS)</span></p>`
           : `<p class="modal-precio-unit">Consultar precio</p>`;
+
       // Caja de selección con circulitos de colores
       const cajaSelector = document.createElement("div");
       cajaSelector.classList.add("modal-selector-box");
