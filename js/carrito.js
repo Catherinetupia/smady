@@ -309,8 +309,8 @@ const renderizarCarrito = () => {
   const campoNombre = document.createElement("div");
   campoNombre.classList.add("campo-entrega");
   campoNombre.innerHTML = `
-      <label for="nombre-cliente">Tu nombre (opcional)</label>
-      <input type="text" id="nombre-cliente" placeholder="Ej: Catherine Tupia" />
+      <label for="nombre-cliente">Tu nombre</label>
+      <input type="text" id="nombre-cliente" />
   `;
 
   const campoEntrega = document.createElement("div");
